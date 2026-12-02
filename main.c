@@ -1,5 +1,6 @@
 #include "EPD_Test.h"   // Examples
 #include "run_File.h"
+#include "config.h"
 
 #include "led.h"
 #include "waveshare_PCF85063.h" // RTC
@@ -13,11 +14,12 @@ extern char pathName[];
 #define enChargingRtc 0
 
 /*
+Mode and auto-change interval are read at boot from config.txt on the TF card
+(see examples/config.c). Defaults: mode 0, 12 hours.
 Mode 0: Automatically get pic folder names and sort them
 Mode 1: Automatically get pic folder names but not sorted
 Mode 2: pic folder name is not automatically obtained, users need to create fileList.txt file and write the picture name in TF card by themselves
 */
-#define Mode 0
 
 
 float measureVBAT(void)
@@ -59,10 +61,8 @@ void run_display(Time_data Time, Time_data alarmTime, char hasCard)
 int main(void)
 {
     Time_data Time = {2024-2000, 3, 31, 0, 0, 0};
-    Time_data alarmTime = Time;
-    // alarmTime.seconds += 10;
-    alarmTime.minutes += 15;
-    // alarmTime.hours +=1;
+    photo_config_t cfg = { CONFIG_DEFAULT_INTERVAL_MIN, CONFIG_DEFAULT_MODE };
+    Time_data alarmTime = config_alarm_time(Time, cfg.interval_min);
     char isCard = 0;
   
     printf("Init...\r\n");
@@ -91,16 +91,19 @@ int main(void)
     if(!sdTest()) 
     {
         isCard = 1;
-        if(Mode == 0)
+        config_load(&cfg);
+        alarmTime = config_alarm_time(Time, cfg.interval_min);
+        rtcRunAlarm(Time, alarmTime);   // re-arm with configured interval
+        if(cfg.mode == 0)
         {
             sdScanDir();
             file_sort();
         }
-        if(Mode == 1)
+        if(cfg.mode == 1)
         {
             sdScanDir();
         }
-        if(Mode == 2)
+        if(cfg.mode == 2)
         {
             file_cat();
         }
