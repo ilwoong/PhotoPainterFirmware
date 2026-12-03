@@ -33,7 +33,7 @@ Waveshare PhotoPainter(RP2040, 7.3인치 7색 e-Paper 액자)용 펌웨어입니
 - **형식:** 압축하지 않은 24비트 또는 32비트 BMP만 읽습니다.
 - **파일 이름:** 92바이트(한글 약 30자) 이하여야 합니다. 더 긴 파일은 건너뜁니다.
 
-7색으로 미리 변환하는 것은 선택 사항입니다. 변환 도구와 사용법은 [docs/image-preparation.md](docs/image-preparation.md)에 있습니다.
+7색으로 미리 변환하는 것은 선택 사항입니다. JPEG/PNG 사진을 크기 조정과 7색 디더링까지 한꺼번에 변환하려면 [ilwoong/PhotoPainter](https://github.com/ilwoong/PhotoPainter)를 참고하세요. 그 밖의 변환 도구와 사용법은 [docs/image-preparation.md](docs/image-preparation.md)에 있습니다.
 
 ## 설정 파일 (config.txt)
 
