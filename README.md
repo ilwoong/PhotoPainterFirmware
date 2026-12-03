@@ -6,54 +6,54 @@ waveshare electronics</br>
 
 ---
 
-## 中文说明
+## 한국어 설명
 
-本例程为 PhotoPainter 的示例代码，友情开源，有bug欢迎反馈。
+이 예제 코드는 PhotoPainter용 예제 코드로, 오픈 소스로 공개합니다. 버그를 발견하면 언제든지 알려주세요.
 
-相关资料地址：  
-[PhotoPainter - Waveshare Wiki](https://www.waveshare.net/wiki/PhotoPainter)  
+관련 자료 주소:  
+[PhotoPainter - Waveshare Wiki](https://www.waveshare.com/wiki/PhotoPainter)  
 
-## 图片制作
-一、使用 Photoshop 制作散点图，然后导入到 SD 卡。参考教程：  
-[E-Paper-Floyd-Steinberg - Waveshare Wiki](https://www.waveshare.net/wiki/E-Paper-Floyd-Steinberg)  
+## 이미지 제작
+1. Photoshop으로 디더링 이미지를 만든 다음 SD 카드로 옮깁니다. 참고 튜토리얼:  
+[E-Paper-Floyd-Steinberg - Waveshare Wiki](https://www.waveshare.com/wiki/E-Paper_Floyd-Steinberg)  
 
-二、使用 图片制作工具-由Dr. Fedor G. Sarafanov 分享提供：  
+2. Dr. Fedor G. Sarafanov가 공유해 준 이미지 제작 도구를 사용합니다:  
 [Image Tool by Dr. Fedor G. Sarafanov](http://fedorsarafanov.github.io/imagetool/) 
 
-三、使用我们提供的七色抖动图片转换工具。下载链接：  
-[ConverTo7c_bmp.zip](https://www.waveshare.net/w/upload/e/ea/ConverTo7c_bmp.zip)  
+3. Waveshare에서 제공하는 7색 디더링 이미지 변환 도구를 사용합니다. 다운로드 링크:  
+[ConverTo7c_bmp.zip](https://files.waveshare.com/upload/e/ea/ConverTo7c_bmp.zip)  
 
-### 图片转换工具使用
+### 이미지 변환 도구 사용법
 
-#### Windows 系统
+#### Windows
 
-- **单张图片转换**  
-  将`图片`拖到 `convert.exe` 上即可完成转换。
+- **이미지 한 장 변환**  
+  `이미지`를 `convert.exe` 위로 끌어다 놓으면 변환이 완료됩니다.
 
-- **批量转换图片**  
-  将`图片`、`convert.exe` 和 `converterTo7color_all.cmd` 放在同一个文件夹中，然后双击 `converterTo7color_all.cmd` 文件即可进行批量转换。
+- **이미지 일괄 변환**  
+  `이미지`, `convert.exe`, `converterTo7color_all.cmd`를 같은 폴더에 넣은 다음 `converterTo7color_all.cmd` 파일을 더블 클릭하면 일괄 변환됩니다.
 
-#### MAC 系统：
+#### MAC
 
-将`图片`、`convert`、`converterTo7color_all` 放在一个文件夹
+`이미지`, `convert`, `converterTo7color_all`을 같은 폴더에 넣습니다.
 
-打开终端，进入对应的文件夹
+터미널을 열고 해당 폴더로 이동합니다.
 > cd xxxx/xxx/xxx/
 
-- **单张图片转换**  
-  输入命令，给予 `convert` 可执行权限
+- **이미지 한 장 변환**  
+  다음 명령으로 `convert`에 실행 권한을 부여합니다.
   >sudo chmod +x convert
   
-  转换图片
-  >./convert 图片名称
+  이미지를 변환합니다.
+  >./convert 이미지_이름
 
-- **批量转换图片**  
-  要先对 `convert` 文件进行权限操作给予后才行
+- **이미지 일괄 변환**  
+  먼저 `convert` 파일에 실행 권한을 부여해야 합니다.
   
-  输入命令，给予 `converterTo7color_all.sh` 可执行权限
+  다음 명령으로 `converterTo7color_all.sh`에 실행 권한을 부여합니다.
   >sudo chmod +x converterTo7color_all.sh
 
-  转换图片
+  이미지를 변환합니다.
   >./converterTo7color_all.sh
 
 ---
