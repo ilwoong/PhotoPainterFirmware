@@ -42,9 +42,13 @@ static long parse_interval(const char *v)
         while (*v && isspace((unsigned char)*v)) v++;
         if (!*v) break;
         if (!isdigit((unsigned char)*v)) return -1;
-        char *end;
-        long n = strtol(v, &end, 10);
-        v = end;
+        /* parse digits manually: no overflow on 32-bit long */
+        long n = 0;
+        while (isdigit((unsigned char)*v)) {
+            n = n * 10 + (*v - '0');
+            if (n > CONFIG_INTERVAL_MAX_MIN) return -1;
+            v++;
+        }
         while (*v && isspace((unsigned char)*v)) v++;
         char u = (char)tolower((unsigned char)*v);
         long mul = 1;
@@ -54,9 +58,10 @@ static long parse_interval(const char *v)
         else if (u != '\0') return -1;
         /* allow trailing letters like "min", "hours", "days" */
         while (*v && isalpha((unsigned char)*v)) v++;
+        if (n > CONFIG_INTERVAL_MAX_MIN / mul) return -1;
         total += n * mul;
         any = 1;
-        if (total > CONFIG_INTERVAL_MAX_MIN * 2L) return -1;
+        if (total > CONFIG_INTERVAL_MAX_MIN) return -1;
     }
     return any ? total : -1;
 }
@@ -79,6 +84,8 @@ static void write_default(void)
     printf("config: wrote default %s\r\n", configFile);
 }
 
+static void config_line(photo_config_t *cfg, char *line);
+
 void config_load(photo_config_t *cfg)
 {
     cfg->interval_min = CONFIG_DEFAULT_INTERVAL_MIN;
@@ -94,34 +101,58 @@ void config_load(photo_config_t *cfg)
         return;
     }
 
-    char line[128];
-    while (f_gets(line, sizeof line, &fil)) {
-        char *hash = strchr(line, '#');
-        if (hash) *hash = '\0';
-        char *eq = strchr(line, '=');
-        if (!eq) continue;
-        *eq = '\0';
-        char *key = trim(line);
-        char *val = trim(eq + 1);
-        lower(key);
-
-        if (!strcmp(key, "interval")) {
-            long m = parse_interval(val);
-            if (m >= CONFIG_INTERVAL_MIN_MIN && m <= CONFIG_INTERVAL_MAX_MIN)
-                cfg->interval_min = (int)m;
-            else
-                printf("config: bad interval '%s', keeping %d min\r\n", val, cfg->interval_min);
-        } else if (!strcmp(key, "mode")) {
-            if (val[0] >= '0' && val[0] <= '2' && val[1] == '\0')
-                cfg->mode = val[0] - '0';
-            else
-                printf("config: bad mode '%s', keeping %d\r\n", val, cfg->mode);
+    char buf[128];
+    int first = 1;
+    while (f_gets(buf, sizeof buf, &fil)) {
+        char *p = buf;
+        if (first && (unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB &&
+            (unsigned char)p[2] == 0xBF)
+            p += 3;     /* skip UTF-8 BOM (Windows Notepad) */
+        first = 0;
+        /* a lone CR also ends a line (classic Mac line endings) */
+        char *seg = p;
+        for (;;) {
+            char *cr = strchr(seg, '\r');
+            if (cr) *cr = '\0';
+            config_line(cfg, seg);
+            if (!cr) break;
+            seg = cr + 1;
         }
     }
     f_close(&fil);
     run_unmount();
 
     printf("config: interval=%d min, mode=%d\r\n", cfg->interval_min, cfg->mode);
+}
+
+static void config_line(photo_config_t *cfg, char *line)
+{
+    char *hash = strchr(line, '#');
+    if (hash) *hash = '\0';
+    char *eq = strchr(line, '=');
+    if (!eq) {
+        if (*trim(line)) printf("config: ignored line without '='\r\n");
+        return;
+    }
+    *eq = '\0';
+    char *key = trim(line);
+    char *val = trim(eq + 1);
+    lower(key);
+
+    if (!strcmp(key, "interval")) {
+        long m = parse_interval(val);
+        if (m >= CONFIG_INTERVAL_MIN_MIN && m <= CONFIG_INTERVAL_MAX_MIN)
+            cfg->interval_min = (int)m;
+        else
+            printf("config: bad interval '%s', keeping %d min\r\n", val, cfg->interval_min);
+    } else if (!strcmp(key, "mode")) {
+        if (val[0] >= '0' && val[0] <= '2' && val[1] == '\0')
+            cfg->mode = val[0] - '0';
+        else
+            printf("config: bad mode '%s', keeping %d\r\n", val, cfg->mode);
+    } else {
+        printf("config: unknown key '%s' ignored\r\n", key);
+    }
 }
 
 /*
