@@ -33,7 +33,7 @@ Pictures must meet these conditions.
 - **Format:** Only uncompressed 24-bit or 32-bit BMP files are read.
 - **File name:** 92 bytes or shorter. Longer names are skipped.
 
-Converting to 7 colours beforehand is optional. The conversion tools and how to use them are in [docs/image-preparation.en.md](docs/image-preparation.en.md).
+Converting to 7 colours beforehand is optional. For a Python batch converter that handles resizing and 7-colour dithering from JPEG/PNG files, see [ilwoong/PhotoPainter](https://github.com/ilwoong/PhotoPainter). Other conversion tools and how to use them are in [docs/image-preparation.en.md](docs/image-preparation.en.md).
 
 ## Settings File (config.txt)
 
