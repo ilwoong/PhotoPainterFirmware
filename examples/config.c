@@ -12,6 +12,7 @@
 #include "config.h"
 #include "run_File.h"
 #include "ff.h"
+#include "status.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -81,7 +82,7 @@ static void write_default(void)
         "mode = %d\r\n",
         CONFIG_DEFAULT_MODE);
     f_close(&fil);
-    printf("config: wrote default %s\r\n", configFile);
+    status_log("config: wrote default %s", configFile);
 }
 
 static void config_line(photo_config_t *cfg, char *line);
@@ -95,7 +96,7 @@ void config_load(photo_config_t *cfg)
 
     FIL fil;
     if (f_open(&fil, configFile, FA_READ) != FR_OK) {
-        printf("config: %s not found, using defaults\r\n", configFile);
+        status_log("config: %s not found, using defaults", configFile);
         write_default();
         run_unmount();
         return;
@@ -122,7 +123,7 @@ void config_load(photo_config_t *cfg)
     f_close(&fil);
     run_unmount();
 
-    printf("config: interval=%d min, mode=%d\r\n", cfg->interval_min, cfg->mode);
+    status_log("config: interval=%d min, mode=%d", cfg->interval_min, cfg->mode);
 }
 
 static void config_line(photo_config_t *cfg, char *line)
@@ -131,7 +132,7 @@ static void config_line(photo_config_t *cfg, char *line)
     if (hash) *hash = '\0';
     char *eq = strchr(line, '=');
     if (!eq) {
-        if (*trim(line)) printf("config: ignored line without '='\r\n");
+        if (*trim(line)) status_log("config: ignored line without '='");
         return;
     }
     *eq = '\0';
@@ -144,14 +145,14 @@ static void config_line(photo_config_t *cfg, char *line)
         if (m >= CONFIG_INTERVAL_MIN_MIN && m <= CONFIG_INTERVAL_MAX_MIN)
             cfg->interval_min = (int)m;
         else
-            printf("config: bad interval '%s', keeping %d min\r\n", val, cfg->interval_min);
+            status_log("config: bad interval '%s', keeping %d min", val, cfg->interval_min);
     } else if (!strcmp(key, "mode")) {
         if (val[0] >= '0' && val[0] <= '2' && val[1] == '\0')
             cfg->mode = val[0] - '0';
         else
-            printf("config: bad mode '%s', keeping %d\r\n", val, cfg->mode);
+            status_log("config: bad mode '%s', keeping %d", val, cfg->mode);
     } else {
-        printf("config: unknown key '%s' ignored\r\n", key);
+        status_log("config: unknown key '%s' ignored", key);
     }
 }
 

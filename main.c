@@ -1,6 +1,7 @@
 #include "EPD_Test.h"   // Examples
 #include "run_File.h"
 #include "config.h"
+#include "status.h"
 
 #include "led.h"
 #include "waveshare_PCF85063.h" // RTC
@@ -56,6 +57,10 @@ void run_display(Time_data Time, Time_data alarmTime, char hasCard)
 
     PCF85063_clear_alarm_flag();    // clear RTC alarm flag
     rtcRunAlarm(Time, alarmTime);  // RTC run alarm
+
+    if(hasCard) {
+        status_flush();     // picture file is closed by now
+    }
 }
 
 int main(void)

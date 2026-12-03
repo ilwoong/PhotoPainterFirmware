@@ -1,4 +1,5 @@
 #include "run_File.h"
+#include "status.h"
 #include "f_util.h"
 #include "pico/stdlib.h"
 #include "hw_config.h"
@@ -163,6 +164,24 @@ void ls(const char *dir) {
     f_closedir(&dj);
 }
 
+/*
+    Only regular *.bmp files whose path fits in pathName[] are listed.
+    Skips directories, hidden files and macOS "._" AppleDouble files,
+    Thumbs.db, desktop.ini, JPEGs etc. Those were opened as BMP before and
+    could hang the reader.
+*/
+static int isPictureName(const FILINFO *fno)
+{
+    const char *n = fno->fname;
+    size_t len = strlen(n);
+    if (fno->fattrib & (AM_DIR | AM_HID | AM_SYS)) return 0;
+    if (n[0] == '.') return 0;
+    if (len < 5) return 0;
+    if (len + 4 /* "pic/" */ + 2 /* CRLF */ + 1 >= fileLen) return 0;
+    const char *e = n + len - 4;
+    return e[0] == '.' && (e[1] | 0x20) == 'b' && (e[2] | 0x20) == 'm' && (e[3] | 0x20) == 'p';
+}
+
 /* 
     function: 
         Query the images in the directory and save their names to the appropriate file
@@ -218,10 +237,12 @@ void ls2file(const char *dir, const char *path) {
         }
         /* Create a string that includes the file name, the file size and the
          attributes string. */
-        if(fno.fname) {
+        if(isPictureName(&fno)) {
             // f_printf(&fil, "%d %s\r\n", filNum, fno.fname);
             f_printf(&fil, "pic/%s\r\n", fno.fname);
             filNum++;
+        } else {
+            status_log("skip pic/%s (not .bmp, hidden, or name over 92 bytes)", fno.fname);
         }
         fr = f_findnext(&dj, &fno); /* Search for next item */
     }
@@ -341,7 +362,7 @@ void fil2array(int index)
 
     // printf("ls array path\r\n");
     for(int i=0; i<index; i++) {
-        if(f_gets(pathName, 999, &fil) == NULL) {
+        if(f_gets(pathName, fileLen, &fil) == NULL) {
             break;
         }
         // printf("%s", pathName[i]);
@@ -588,7 +609,7 @@ char file_gets(char temp[][fileLen], char count, FIL* fil)
     char i=0;
     for(i=0; i<count; i++)
     {
-        if(f_gets(temp[i], 999, fil) == NULL) 
+        if(f_gets(temp[i], fileLen, fil) == NULL) 
         {
             custom_qsort(temp, 0, i-1);
             return i;
@@ -629,7 +650,7 @@ char file_temporary_gets(char temp[][fileLen], const char *path)
 
     for(i=0; i<fileNumber/2; i++)
     {
-        if(f_gets(temp[i], 999, &fil) == NULL) 
+        if(f_gets(temp[i], fileLen, &fil) == NULL) 
         {
             f_close(&fil);
             return i;
@@ -768,7 +789,7 @@ void file_sort()
     int js=0;
     for(char i=0; i<fileNumber; i++)
     {
-        if(f_gets(temp[i], 999, &fil) == NULL) 
+        if(f_gets(temp[i], fileLen, &fil) == NULL) 
         {
             scanFileNum1 = i;
             break;

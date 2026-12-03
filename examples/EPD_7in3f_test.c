@@ -34,6 +34,7 @@
 #include "EPD_7in3f.h"
 #include "GUI_Paint.h"
 #include "GUI_BMPfile.h"
+#include "status.h"
 
 #include <stdlib.h> // malloc() free()
 #include <string.h>
@@ -61,7 +62,27 @@ int EPD_7in3f_display_BMP(const char *path, float vol)
     Paint_SelectImage(BlackImage);
     Paint_Clear(EPD_7IN3F_WHITE);
     
-    GUI_ReadBmp_RGB_7Color(path, 0, 0);
+    if (GUI_ReadBmp_RGB_7Color(path, 0, 0) == 0) {
+        status_log("shown: %s", path);
+    } else {
+        /* Show the reason instead of a black or half-drawn screen */
+        char shown[69], line[69];
+        size_t i;
+        for (i = 0; path[i] && path[i] != '\r' && path[i] != '\n' && i < sizeof shown - 1; i++)
+            shown[i] = (path[i] >= ' ' && path[i] < 0x7f) ? path[i] : '?';
+        shown[i] = '\0';
+        status_log("FAILED: %s: %s", shown, GUI_BmpLastError());
+
+        Paint_SetRotate(0);
+        Paint_Clear(EPD_7IN3F_WHITE);
+        Paint_SetRotate(180);
+        Paint_DrawString_EN(20, 180, "Cannot display picture:", &Font16, EPD_7IN3F_BLACK, EPD_7IN3F_WHITE);
+        Paint_DrawString_EN(20, 210, shown, &Font16, EPD_7IN3F_RED, EPD_7IN3F_WHITE);
+        snprintf(line, sizeof line, "%s", GUI_BmpLastError());
+        Paint_DrawString_EN(20, 240, line, &Font16, EPD_7IN3F_BLACK, EPD_7IN3F_WHITE);
+        Paint_DrawString_EN(20, 290, "Details: status.txt on the card. Press NEXT.", &Font16, EPD_7IN3F_BLACK, EPD_7IN3F_WHITE);
+        Paint_SetRotate(0);   /* -> 180 below, same as landscape pictures */
+    }
 
     if(Paint_GetRotate() == 90)
         Paint_SetRotate(270);
